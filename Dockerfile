@@ -5,17 +5,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg git \
 
 WORKDIR /app
 
-# torch 2.6 cu126 wheels (chatterbox-tts pins torch==2.6.0; Blackwell drivers run cu126 fine)
-RUN pip install --no-cache-dir torch==2.6.0 torchaudio==2.6.0 \
-    --index-url https://download.pytorch.org/whl/cu126
+# torch cu128: sm_80 through sm_120 (Blackwell) — the whole Runpod fleet works
+RUN pip install --no-cache-dir torch==2.9.1 torchaudio==2.9.1 \
+    --index-url https://download.pytorch.org/whl/cu128
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-# Bake model weights into the image (file download only — no model load at build;
-# runtime from_pretrained finds them in the HF cache and skips the download)
-RUN python -c "from huggingface_hub import snapshot_download; snapshot_download('ResembleAI/chatterbox', allow_patterns=['ve.pt', 't3_mtl23ls_v3.safetensors', 's3gen.pt', 'grapheme_mtl_merged_expanded_v1.json', 'conds.pt', 'Cangjie5_TC.json'])"
+# Bake model weights into the image (download only — no load at build time)
+RUN python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen3-TTS-12Hz-1.7B-Base'); snapshot_download('Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign')"
 
 CMD ["python", "-u", "handler.py"]

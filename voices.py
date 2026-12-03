@@ -1,30 +1,31 @@
-"""Voice reference resolution.
+"""Voice reference resolution for Qwen3-TTS voice cloning.
 
 Preset voices are reference samples hosted on the huchukato/garage HF repo at
-voices/chatterbox/<name>.wav — adding a voice means dropping a file there
-(the folder syncs to HF), no code changes. `clone_url` overrides presets.
+voices/chatterbox/<name>.wav with an optional <name>.txt transcript beside it —
+adding a voice means dropping files there, no code changes. `clone_url`
+overrides presets. Qwen3-TTS accepts audio URLs directly, so nothing is
+downloaded here except the transcript sidecar.
 """
 
-import os
 import re
-import tempfile
 import urllib.request
 
 VOICES_BASE = "https://huggingface.co/huchukato/garage/resolve/main/voices/chatterbox"
 
 
-def _download(url: str, dest_dir: str) -> str:
-    ext = os.path.splitext(urllib.parse.urlparse(url).path)[1] or ".wav"
-    path = os.path.join(dest_dir, f"ref{ext}")
-    urllib.request.urlretrieve(url, path)
-    return path
+def _fetch_text(url: str) -> str | None:
+    try:
+        with urllib.request.urlopen(url, timeout=15) as r:
+            return r.read().decode("utf-8").strip() or None
+    except Exception:
+        return None
 
 
-def resolve_voice(voice: str | None, clone_url: str | None, tmp_dir: str) -> str | None:
-    """Return a local reference-sample path, or None for the model default voice."""
+def resolve_voice(voice: str | None, clone_url: str | None) -> tuple[str, str | None]:
+    """Return (ref_audio_url_or_path, ref_text). ref_text may be None
+    (-> x_vector_only_mode clone)."""
     if clone_url:
-        return _download(clone_url, tmp_dir)
-    if voice:
-        name = re.sub(r"[^\w-]+", "_", voice.strip().lower()).strip("_")
-        return _download(f"{VOICES_BASE}/{name}.wav", tmp_dir)
-    return None
+        return clone_url, None
+    name = re.sub(r"[^\w-]+", "_", (voice or "narratore").strip().lower()).strip("_")
+    base = f"{VOICES_BASE}/{name}"
+    return f"{base}.wav", _fetch_text(f"{base}.txt")

@@ -1,5 +1,4 @@
 runpod
-# PyPI 0.1.7 predates the Multilingual V3 code (t3_model param) — install from
-# the archived repo master, pinned. Same torch==2.6.0 requirements as PyPI.
-chatterbox-tts @ git+https://github.com/resemble-ai/chatterbox.git@ab55923c2775
+qwen-tts==0.1.1
+soundfile
 huggingface_hub

@@ -1,18 +1,17 @@
-"""RunPod serverless handler — audiobook segment TTS (Chatterbox Multilingual V3).
+"""RunPod serverless handler — audiobook segment TTS (Qwen3-TTS).
 
 Job input:
   {
-    "text":          "...",            # one segment (1-3 min of audio), required
-    "voice":         "narratrice-calda",  # optional preset name (voices/chatterbox/<name>.wav on HF)
-    "clone_url":     "https://...",    # optional reference sample, overrides voice
-    "language":      "it",             # Chatterbox language id
-    "speed":         1.0,              # 0.5-2.0 playback speed
-    "exaggeration":  0.5,              # Chatterbox emotion control
-    "cfg_weight":    0.5,
-    "temperature":   0.8
+    "text":            "...",            # one segment (1-3 min of audio), required
+    "voice":           "narratore",      # preset name (voices/chatterbox/<name>.wav on HF)
+    "clone_url":       "https://...",    # arbitrary reference audio, overrides voice
+    "ref_text":        "...",            # transcript of the reference (ICL mode, better clone)
+    "design_instruct": "deep male narrator, slow, warm",  # VoiceDesign, overrides voice/clone_url
+    "language":        "it",             # it|en|es|fr|de|pt|ru|ja|zh|ko (or full name)
+    "speed":           1.0               # 0.5-2.0 playback speed
   }
 
-Output: {"audio_b64": "...", "duration_s": 123.4, "chunks": 3}
+Output: {"audio_b64": "...", "duration_s": 123.4, "chunks": 3, "ref_b64": "..."?}
 """
 
 import runpod
@@ -35,11 +34,10 @@ def handler(job):
             text,
             voice=job_input.get("voice"),
             clone_url=job_input.get("clone_url"),
+            design_instruct=job_input.get("design_instruct"),
+            ref_text=job_input.get("ref_text"),
             language=job_input.get("language") or "it",
             speed=job_input.get("speed") or 1.0,
-            exaggeration=job_input.get("exaggeration") or 0.5,
-            cfg_weight=job_input.get("cfg_weight") or 0.5,
-            temperature=job_input.get("temperature") or 0.8,
         )
     except Exception as exc:  # surface a clean error to the client
         return {"error": f"{type(exc).__name__}: {exc}"}
