@@ -17,6 +17,6 @@
     ],
     "env": []
   },
-  "version": "v1.0.0",
-  "changelog": "## v1.0.0\n\n- Initial release: Qwen3-TTS-12Hz-1.7B-Base (voice clone) + 1.7B-VoiceDesign (voice from text description)\n- Preset voices cloned from HF reference samples with optional transcripts (ICL mode); design_instruct renders a reusable reference clip (ref_b64)\n- Sentence-boundary chunking, per-voice clone-prompt cache, mp3 64k mono output normalized to -19 LUFS\n- torch cu128: runs on Ampere, Ada, Hopper and Blackwell (sm_120) GPUs"
+  "version": "v0.1.0",
+  "changelog": "## v0.1.0\n\n- Initial release: Qwen3-TTS-12Hz-1.7B-Base (voice clone) + 1.7B-VoiceDesign (voice from text description)\n- Preset voices cloned from HF reference samples with optional transcripts (ICL mode); design_instruct renders a reusable reference clip (ref_b64)\n- Sentence-boundary chunking, per-voice clone-prompt cache, mp3 64k mono output normalized to -19 LUFS\n- torch cu128: runs on Ampere, Ada, Hopper and Blackwell (sm_120) GPUs"
 }
