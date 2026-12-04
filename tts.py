@@ -44,6 +44,12 @@ _DESIGN_SAMPLE = {
     "English": "It was a dark and stormy night. The wind howled through the trees and the rain beat hard against the window pane, while the river ran slow under the stone bridge.",
 }
 
+# Bare digits are language-neutral tokens: the model guesses their phonemes
+# (often with a foreign accent), so spell them out before synthesis.
+# num2words covers 7 of our languages; ja/zh/ko keep digits as-is.
+_NUM2WORDS_LANGS = {"it", "en", "es", "fr", "de", "pt", "ru"}
+_NUM_RE = re.compile(r"\d+(?:[.,]\d+)?")
+
 _SENTENCE_RE = re.compile(r"(?<=[.!?…])\s+(?=[A-ZÀ-Ý0-9«\"'])")
 _MAX_CHUNK_CHARS = 1200
 _CHUNK_SILENCE_S = 0.08
@@ -60,6 +66,30 @@ def get_model(model_id: str):
             attn_implementation="sdpa",
         )
     return _MODELS[model_id]
+
+
+def _normalize_numbers(text: str, lang_code: str) -> str:
+    if lang_code not in _NUM2WORDS_LANGS:
+        return text
+    from num2words import num2words
+
+    decimal = "," if lang_code != "en" else "."
+    thousands = "." if decimal == "," else ","
+
+    def repl(m: re.Match) -> str:
+        tok = m.group(0)
+        try:
+            return num2words(int(tok), lang=lang_code)
+        except ValueError:
+            pass
+        if thousands in tok:
+            return tok  # ambiguous grouping ("1.000" it / "1,000" en): leave as-is
+        try:
+            return num2words(float(tok.replace(decimal, ".")), lang=lang_code)
+        except ValueError:
+            return tok
+
+    return _NUM_RE.sub(repl, text)
 
 
 def chunk_text(text: str, max_chars: int = _MAX_CHUNK_CHARS) -> list[str]:
@@ -144,7 +174,7 @@ def synthesize(
 ) -> dict:
     """Generate one segment. Returns {"audio_b64", "duration_s", "chunks"[, "ref_b64"]}."""
     lang_name = LANGUAGES.get(language) or language
-    chunks = chunk_text(text)
+    chunks = chunk_text(_normalize_numbers(text, language))
     if not chunks:
         raise ValueError("empty text")
 

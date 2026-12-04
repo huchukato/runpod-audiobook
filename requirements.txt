@@ -2,3 +2,4 @@ runpod
 qwen-tts==0.1.1
 soundfile
 huggingface_hub
+num2words
