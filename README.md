@@ -7,6 +7,7 @@
 A lean [Runpod Serverless](https://docs.runpod.io/serverless/overview) worker for **audiobook-grade text-to-speech**: one job = one segment (1-3 minutes of audio), sentence-boundary chunking for natural prosody, consistent voice across chunks, loudness-normalized mp3. Powered by **Qwen3-TTS-12Hz-1.7B** (Apache-2.0, 10 languages) — **voice clone from a 3-second sample** plus **VoiceDesign** (describe the voice in words). Weights baked into the image: no ComfyUI, no network volume, cold start in ~40s. Built for the [ForgeHub](https://github.com/huchukato/ForgeHub) audiobook reader, but the endpoint speaks plain Runpod API.
 
 [![Download ForgeHub](https://raw.githubusercontent.com/huchukato/runpod-audiobook/master/media/forgehub-release.jpeg)](https://github.com/huchukato/ForgeHub/releases/latest)
+[![Join the ForgeHub Discord](https://discord.com/api/guilds/1578889783093231737/widget.png?style=banner2)](https://discord.gg/kFJ26Hvazm)
 
 ## Deploy
 
