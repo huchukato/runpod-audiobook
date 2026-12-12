@@ -26,6 +26,7 @@ def resolve_voice(voice: str | None, clone_url: str | None) -> tuple[str, str | 
     (-> x_vector_only_mode clone)."""
     if clone_url:
         return clone_url, None
-    name = re.sub(r"[^\w-]+", "_", (voice or "narratore").strip().lower()).strip("_")
+    raw = re.sub(r"^\[[^\]]*\]\s*-\s*", "", (voice or "narratore").strip())
+    name = re.sub(r"[^\w-]+", "_", raw.lower()).strip("_")
     base = f"{VOICES_BASE}/{name}"
     return f"{base}.wav", _fetch_text(f"{base}.txt")
