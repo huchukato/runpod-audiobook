@@ -1,5 +1,6 @@
 runpod
 qwen-tts==0.1.1
+kokoro==0.9.4
 soundfile
 huggingface_hub
 num2words

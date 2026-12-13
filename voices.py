@@ -21,12 +21,16 @@ def _fetch_text(url: str) -> str | None:
         return None
 
 
+def voice_name(voice: str | None, default: str = "narratore") -> str:
+    """'[IT · Narratore] - narratore' -> 'narratore'."""
+    raw = re.sub(r"^\[[^\]]*\]\s*-\s*", "", (voice or default).strip())
+    return re.sub(r"[^\w-]+", "_", raw.lower()).strip("_")
+
+
 def resolve_voice(voice: str | None, clone_url: str | None) -> tuple[str, str | None]:
     """Return (ref_audio_url_or_path, ref_text). ref_text may be None
     (-> x_vector_only_mode clone)."""
     if clone_url:
         return clone_url, None
-    raw = re.sub(r"^\[[^\]]*\]\s*-\s*", "", (voice or "narratore").strip())
-    name = re.sub(r"[^\w-]+", "_", raw.lower()).strip("_")
-    base = f"{VOICES_BASE}/{name}"
+    base = f"{VOICES_BASE}/{voice_name(voice)}"
     return f"{base}.wav", _fetch_text(f"{base}.txt")

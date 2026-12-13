@@ -1,6 +1,6 @@
 FROM python:3.12-slim
 
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg git \
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg git espeak-ng \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -15,6 +15,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 # Bake model weights into the image (download only — no load at build time)
-RUN python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen3-TTS-12Hz-1.7B-Base'); snapshot_download('Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign')"
+RUN python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen3-TTS-12Hz-1.7B-Base'); snapshot_download('Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign'); snapshot_download('hexgrad/Kokoro-82M')" \
+    && python -m spacy download en_core_web_sm
 
 CMD ["python", "-u", "handler.py"]

@@ -23,13 +23,22 @@ import numpy as np
 import soundfile as sf
 import torch
 
-from voices import resolve_voice
+from voices import resolve_voice, voice_name
 
 CLONE_MODEL_ID = os.environ.get("QWEN_CLONE_MODEL", "Qwen/Qwen3-TTS-12Hz-1.7B-Base")
 DESIGN_MODEL_ID = os.environ.get("QWEN_DESIGN_MODEL", "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign")
 
 _MODELS: dict = {}
 _PROMPTS: dict = {}
+_KOKORO_PIPES: dict = {}
+
+# Kokoro-82M preset voices — no cloning/design on this engine. The voice id's
+# first letter picks the pipeline language (a=en-US b=en-GB i=it e=es f=fr p=pt-BR z=zh j=ja).
+KOKORO_VOICES = {
+    "im_nicola", "if_sara",
+    "am_adam", "af_heart", "af_nova",
+    "bm_george", "bf_emma",
+}
 
 LANGUAGES = {
     "it": "Italian", "en": "English", "es": "Spanish", "fr": "French",
@@ -66,6 +75,26 @@ def get_model(model_id: str):
             attn_implementation="sdpa",
         )
     return _MODELS[model_id]
+
+
+def _kokoro_pipe(lang_code: str):
+    if lang_code not in _KOKORO_PIPES:
+        from kokoro import KPipeline
+
+        _KOKORO_PIPES[lang_code] = KPipeline(lang_code=lang_code)
+    return _KOKORO_PIPES[lang_code]
+
+
+def _kokoro_wavs(chunks: list[str], voice: str | None) -> tuple[list[np.ndarray], int]:
+    voice_id = voice_name(voice, default="im_nicola")
+    if voice_id not in KOKORO_VOICES:
+        raise ValueError(f"unknown Kokoro voice '{voice_id}' (choices: {', '.join(sorted(KOKORO_VOICES))})")
+    pipe = _kokoro_pipe(voice_id[0])
+    wavs: list[np.ndarray] = []
+    for chunk in chunks:
+        for _, _, audio in pipe(chunk, voice=voice_id):
+            wavs.append(np.asarray(audio, dtype=np.float32).reshape(-1))
+    return wavs, 24000
 
 
 def _normalize_numbers(text: str, lang_code: str) -> str:
@@ -171,28 +200,32 @@ def synthesize(
     ref_text: str | None = None,
     language: str = "it",
     speed: float = 1.0,
+    engine: str = "qwen3",
 ) -> dict:
     """Generate one segment. Returns {"audio_b64", "duration_s", "chunks"[, "ref_b64"]}."""
-    lang_name = LANGUAGES.get(language) or language
     chunks = chunk_text(_normalize_numbers(text, language))
     if not chunks:
         raise ValueError("empty text")
 
     ref_b64 = None
-    if design_instruct:
-        prompt, ref_b64 = _design_prompt(design_instruct.strip(), lang_name)
+    if engine == "kokoro":
+        wavs, sr = _kokoro_wavs(chunks, voice)
     else:
-        ref_audio, sidecar_text = resolve_voice(voice, clone_url)
-        prompt = _clone_prompt(ref_audio, ref_text or sidecar_text)
+        lang_name = LANGUAGES.get(language) or language
+        if design_instruct:
+            prompt, ref_b64 = _design_prompt(design_instruct.strip(), lang_name)
+        else:
+            ref_audio, sidecar_text = resolve_voice(voice, clone_url)
+            prompt = _clone_prompt(ref_audio, ref_text or sidecar_text)
 
-    model = get_model(CLONE_MODEL_ID)
-    wavs: list[np.ndarray] = []
-    sr = 24000
-    for chunk in chunks:
-        out, sr = model.generate_voice_clone(
-            text=chunk, language=lang_name, voice_clone_prompt=prompt
-        )
-        wavs.append(out[0])
+        model = get_model(CLONE_MODEL_ID)
+        wavs = []
+        sr = 24000
+        for chunk in chunks:
+            out, sr = model.generate_voice_clone(
+                text=chunk, language=lang_name, voice_clone_prompt=prompt
+            )
+            wavs.append(out[0])
 
     with tempfile.TemporaryDirectory() as tmp:
         raw_wav = os.path.join(tmp, "raw.wav")

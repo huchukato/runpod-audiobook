@@ -3,8 +3,10 @@
 Job input:
   {
     "text":            "...",            # one segment (1-3 min of audio), required
-    "voice":           "narratore",      # preset name (voices/chatterbox/<name>.wav on HF)
-    "clone_url":       "https://...",    # arbitrary reference audio, overrides voice
+    "engine":          "qwen3",          # qwen3|kokoro (kokoro = Kokoro-82M presets, no clone/design)
+    "voice":           "narratore",      # qwen3: preset name (voices/chatterbox/<name>.wav on HF)
+                                         # kokoro: voice id (im_nicola, af_heart, ...)
+    "clone_url":       "https://...",    # arbitrary reference audio, overrides voice (qwen3 only)
     "ref_text":        "...",            # transcript of the reference (ICL mode, better clone)
     "design_instruct": "deep male narrator, slow, warm",  # VoiceDesign, overrides voice/clone_url
     "language":        "it",             # it|en|es|fr|de|pt|ru|ja|zh|ko (or full name)
@@ -38,6 +40,7 @@ def handler(job):
             ref_text=job_input.get("ref_text"),
             language=job_input.get("language") or "it",
             speed=job_input.get("speed") or 1.0,
+            engine=job_input.get("engine") or "qwen3",
         )
     except Exception as exc:  # surface a clean error to the client
         return {"error": f"{type(exc).__name__}: {exc}"}
