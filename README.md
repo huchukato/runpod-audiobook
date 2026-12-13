@@ -3,7 +3,7 @@
 # Audiobook TTS — Qwen3-TTS Serverless Worker
 
 [![Runpod](https://api.runpod.io/badge/huchukato/runpod-audiobook)](https://console.runpod.io/hub)
-[![Discord](https://img.shields.io/discord/1578889783093231737?style=for-the-badge&logo=discord&logoColor=white&label=Discord&color=5865F2)](https://discord.gg/kFJ26Hvazm) <a href="https://ko-fi.com/S6S21U9QDE"><img src="https://ko-fi.com/img/githubbutton_sm.svg" height="28" alt="ko-fi"></a>
+[![Discord](https://img.shields.io/discord/1578889783093231737?style=for-the-badge&logo=discord&logoColor=white&label=Discord&color=5865F2)](https://discord.gg/RNRdRTrnXV) <a href="https://ko-fi.com/S6S21U9QDE"><img src="https://ko-fi.com/img/githubbutton_sm.svg" height="28" alt="ko-fi"></a>
 
 A lean [Runpod Serverless](https://docs.runpod.io/serverless/overview) worker for **audiobook-grade text-to-speech**: one job = one segment (1-3 minutes of audio), sentence-boundary chunking for natural prosody, consistent voice across chunks, loudness-normalized mp3. Powered by **Qwen3-TTS-12Hz-1.7B** (Apache-2.0, 10 languages) — **voice clone from a 3-second sample** plus **VoiceDesign** (describe the voice in words). Weights baked into the image: no ComfyUI, no network volume, cold start in ~40s. Built for the [ForgeHub](https://github.com/huchukato/ForgeHub) audiobook reader, but the endpoint speaks plain Runpod API.
 
