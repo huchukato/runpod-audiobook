@@ -72,7 +72,7 @@ def get_model(model_id: str):
             model_id,
             device_map="cuda:0",
             dtype=torch.bfloat16,
-            attn_implementation="sdpa",
+            attn_implementation="flash_attention_2",
         )
     return _MODELS[model_id]
 
@@ -81,7 +81,7 @@ def _kokoro_pipe(lang_code: str):
     if lang_code not in _KOKORO_PIPES:
         from kokoro import KPipeline
 
-        _KOKORO_PIPES[lang_code] = KPipeline(lang_code=lang_code)
+        _KOKORO_PIPES[lang_code] = KPipeline(lang_code=lang_code, repo_id="hexgrad/Kokoro-82M")
     return _KOKORO_PIPES[lang_code]
 
 

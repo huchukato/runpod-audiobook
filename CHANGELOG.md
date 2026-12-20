@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.5
+
+Qwen3-TTS model now loads with `attn_implementation="flash_attention_2"` (the 0.1.4 image ships the wheel but the model still ran SDPA) — faster autoregressive codec decode. Kokoro `KPipeline` gets `repo_id="hexgrad/Kokoro-82M"` explicitly, silencing the defaulting warning.
+
 ## v0.1.4
 
 Qwen3-TTS chunk synthesis now batches (up to 8 chunks per `generate_voice_clone` call) instead of one sequential call per chunk — was ~2 min per chunk on a 24GB GPU. Image also installs sox/libsox (silences the qwen_tts SoX warning) and the prebuilt flash-attn 2.8.3 wheel for torch 2.9, speeding the whisper reference encoder.
