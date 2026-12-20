@@ -221,11 +221,13 @@ def synthesize(
         model = get_model(CLONE_MODEL_ID)
         wavs = []
         sr = 24000
-        for chunk in chunks:
+        batch = 8
+        for i in range(0, len(chunks), batch):
+            part = chunks[i:i + batch]
             out, sr = model.generate_voice_clone(
-                text=chunk, language=lang_name, voice_clone_prompt=prompt
+                text=part, language=[lang_name] * len(part), voice_clone_prompt=prompt
             )
-            wavs.append(out[0])
+            wavs.extend(out)
 
     with tempfile.TemporaryDirectory() as tmp:
         raw_wav = os.path.join(tmp, "raw.wav")

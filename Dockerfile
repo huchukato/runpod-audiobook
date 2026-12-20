@@ -1,6 +1,6 @@
 FROM python:3.12-slim
 
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg git espeak-ng \
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg git espeak-ng sox libsox-fmt-all \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -11,6 +11,11 @@ RUN pip install --no-cache-dir torch==2.9.1 torchaudio==2.9.1 \
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+
+# Prebuilt flash-attn wheel (no CUDA toolkit in the slim image to compile one);
+# if it ever goes missing the worker still runs — qwen_tts falls back to manual attention.
+RUN pip install --no-cache-dir "https://github.com/Dao-AILab/flash-attention/releases/download/v2.8.3/flash_attn-2.8.3+cu12torch2.9cxx11abiTRUE-cp312-cp312-linux_x86_64.whl" \
+    || echo "flash-attn wheel unavailable — continuing without it"
 
 COPY . .
 
