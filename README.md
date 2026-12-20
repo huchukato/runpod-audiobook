@@ -5,7 +5,7 @@
 [![Runpod](https://api.runpod.io/badge/huchukato/runpod-audiobook)](https://get.runpod.io/huchukato-wrk-audiobook?sid1=github)
 [![Discord](https://img.shields.io/discord/1578889783093231737?style=for-the-badge&logo=discord&logoColor=white&label=Discord&color=5865F2)](https://discord.gg/kFJ26Hvazm) <a href="https://ko-fi.com/S6S21U9QDE"><img src="https://ko-fi.com/img/githubbutton_sm.svg" height="28" alt="ko-fi"></a>
 
-A lean [Runpod Serverless](https://docs.runpod.io/serverless/overview) worker for **audiobook-grade text-to-speech**: one job = one segment (1-3 minutes of audio), sentence-boundary chunking for natural prosody, consistent voice across chunks, loudness-normalized mp3. Powered by **Qwen3-TTS-12Hz-1.7B** (Apache-2.0, 10 languages) — **voice clone from a 3-second sample** plus **VoiceDesign** (describe the voice in words). Weights baked into the image: no ComfyUI, no network volume, cold start in ~40s. Built for the [ForgeHub](https://github.com/huchukato/ForgeHub) audiobook reader, but the endpoint speaks plain Runpod API.
+A lean [Runpod Serverless](https://docs.runpod.io/serverless/overview) worker for **audiobook-grade text-to-speech**: one job = one segment (1-3 minutes of audio), sentence-boundary chunking for natural prosody, consistent voice across chunks, loudness-normalized mp3. Two engines: **Qwen3-TTS-12Hz-1.7B** (Apache-2.0, 10 languages) — **voice clone from a 3-second sample** plus **VoiceDesign** (describe the voice in words) — or **Kokoro-82M** for the fast/cheap path with fixed presets. Weights baked into the image: no ComfyUI, no network volume, cold start in ~40s. Built for the [ForgeHub](https://github.com/huchukato/ForgeHub) audiobook reader, but the endpoint speaks plain Runpod API.
 
 [![Download ForgeHub](https://raw.githubusercontent.com/huchukato/runpod-audiobook/master/media/forgehub-release.jpeg)](https://github.com/huchukato/ForgeHub/releases/latest)
 
@@ -21,6 +21,7 @@ A lean [Runpod Serverless](https://docs.runpod.io/serverless/overview) worker fo
 {
   "input": {
     "text": "…one segment, max 8000 chars…",
+    "engine": "qwen3",
     "voice": "narratore",
     "clone_url": "https://…",
     "ref_text": "…transcript of clone_url…",
@@ -31,7 +32,9 @@ A lean [Runpod Serverless](https://docs.runpod.io/serverless/overview) worker fo
 }
 ```
 
-Voice source priority: `design_instruct` > `clone_url` > `voice` (default `narratore`).
+`engine`: `qwen3` (default) or `kokoro` — Kokoro-82M presets only: `im_nicola`/`if_sara` (IT), `am_adam`/`af_heart`/`af_nova` (EN-US), `bm_george`/`bf_emma` (EN-GB). `clone_url`/`ref_text`/`design_instruct` are Qwen3-only and ignored on Kokoro.
+
+Voice source priority (Qwen3): `design_instruct` > `clone_url` > `voice` (default `narratore`).
 `language`: `it en es fr de pt ru ja zh ko` (or full name, or `auto`).
 
 ## Output
@@ -59,7 +62,7 @@ Clone references are 12-20s samples hosted on [huchukato/garage](https://hugging
 
 1. Sentence-boundary chunking (~1200 chars/chunk) for prosody quality
 2. One `create_voice_clone_prompt` per voice — cached in-worker, reused across chunks and jobs
-3. Per-chunk `generate_voice_clone` → concat with 80 ms gaps → loudnorm → optional `atempo` speed → mp3
+3. Batched `generate_voice_clone` (8 chunks/call) → concat with 80 ms gaps → loudnorm → optional `atempo` speed → mp3
 
 ## Requirements
 
