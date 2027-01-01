@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.6
+
+- Branding: new media banner (Audiobook TTS); Ko-fi badge aligned to shields.io for-the-badge style
+
 ## v0.1.5
 
 Qwen3-TTS model now loads with `attn_implementation="flash_attention_2"` (the 0.1.4 image ships the wheel but the model still ran SDPA) — faster autoregressive codec decode. Kokoro `KPipeline` gets `repo_id="hexgrad/Kokoro-82M"` explicitly, silencing the defaulting warning.
